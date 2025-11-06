@@ -1,0 +1,188 @@
+<!DOCTYPE html>  
+<html lang="en">        
+    <head> 
+        <meta charset="UTF-8"> 
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Todo Application</title>  
+        <script src="https://www.gstatic.com/firebasejs/7.18.0/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/7.18.0/firebase-database.js"></script>
+<style>
+    /* Global Styles */
+    body {
+        font-family: 'Poppins', sans-serif; /* A popular, clean, modern font */
+        background-color: #f5f7fa; /* Very light, cool gray background */
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    /* Main Container (Card Style) */
+    .todo-container {
+        max-width: 480px; /* Slightly wider for better task display */
+        width: 100%;
+        margin: 20px 0;
+        background: #ffffff;
+        padding: 30px 35px; /* More padding inside */
+        border-radius: 16px; /* Significantly rounded corners */
+        /* Elevation: subtle, multi-layer shadow for depth */
+        box-shadow: 0 10px 30px rgba(44, 53, 61, 0.08), 
+                    0 4px 10px rgba(44, 53, 61, 0.05);
+        text-align: center;
+    }
+
+    /* Header */
+    h2 {
+        text-align: center;
+        color: #1e3a5f; /* Deep blue heading color */
+        margin-bottom: 30px;
+        font-size: 2em;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        border-bottom: 2px solid #e0e6ed; /* Subtle separator */
+        padding-bottom: 15px;
+    }
+
+    /* Input & Button Grouping */
+    .input-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    /* Input Field */
+    input[type="text"] {
+        flex-grow: 1; /* Allows input to take up available space */
+        padding: 14px 18px;
+        border: 1px solid #c9d6e4;
+        border-radius: 8px;
+        margin-right: 15px;
+        font-size: 1.05em;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="text"]:focus {
+        border-color: #4a90e2; /* Clear blue highlight on focus */
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2); /* Ring effect */
+    }
+
+    /* Buttons - Unified Style */
+    button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        color: white;
+        transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Button shadow for lift */
+    }
+
+    button:hover {
+        transform: translateY(-2px); /* Lift effect on hover */
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Specific Button Colors */
+    #addTodo {
+        background-color: #00bcd4; /* Vibrant Cyan for Add */
+    }
+    #addTodo:hover {
+        background-color: #0097a7;
+    }
+    
+    .utility-buttons button {
+        background-color: #ff9800; /* Orange for 'Delete All' (cautionary action) */
+        padding: 10px 18px; /* Slightly smaller for utility */
+    }
+    .utility-buttons button:hover {
+        background-color: #fb8c00;
+    }
+    
+    /* Utility Buttons Alignment */
+    .utility-buttons {
+        text-align: right;
+        margin-bottom: 20px;
+    }
+
+
+    /* Todo List */
+    ul {
+        list-style-type: none;
+        padding: 0;
+        margin-top: 0;
+        text-align: left;
+    }
+
+    /* Todo Item */
+    li {
+        background: #fafbfc; /* Almost white background for items */
+        border: 1px solid #e0e6ed;
+        margin-bottom: 15px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        position: relative;
+        font-size: 1.1em;
+        color: #333;
+        display: flex; /* Use flex to align text and delete button */
+        align-items: center;
+        justify-content: space-between;
+        min-height: 48px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Text part of the list item */
+    li span {
+        flex-grow: 1;
+        padding-right: 10px; /* Space before delete button */
+        word-break: break-word; /* Prevents long words from breaking layout */
+    }
+
+    /* Delete Button on List Items */
+    .delete-btn {
+        background: #e57373; /* Muted Red for item deletion */
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        line-height: 1; 
+        font-weight: 500;
+        transition: background-color 0.2s;
+        position: static; /* Resetting position to work with flexbox */
+        transform: none;
+        box-shadow: none; /* No shadow on small, internal button */
+    }
+
+    .delete-btn:hover {
+        background: #ef5350;
+        transform: none;
+        box-shadow: none;
+    }
+</style>
+    </head>
+    <body>
+         <div class="todo-container">
+    <h2>My Todo List</h2>
+    <input type="text" id="todoInput" placeholder="Add a new Todoo..." />
+    <br>
+    
+    <button id="addTodo" style="margin-top: 20px;" onclick="addTodo()">Add Todo</button>
+            <button style="margin-top: 20px;" onclick="deleteAllTodos()">Delete all</button>
+
+    <ul  id="items_data"></ul>
+  </div>
+      
+    </body>
+    <script src="app.js"></script>
+</html>
